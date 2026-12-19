@@ -148,6 +148,8 @@ kbd{font:600 14px Inter,system-ui,sans-serif;background:#0c1013;border:1px solid
       EJS_color:"#2fd3a5",
       EJS_backgroundColor:"#000000"
     });
+    // the embedded engine files sit at the end of this big page: wait until it is fully read
+    const boot=()=>{
     const paths={};
     for(const el of document.querySelectorAll("script.asset")){
       const bin=atob(el.textContent),u=new Uint8Array(bin.length);
@@ -157,8 +159,11 @@ kbd{font:600 14px Inter,system-ui,sans-serif;background:#0c1013;border:1px solid
     window.EJS_paths=paths;
     window.EJS_disableAutoLang=false;
     const s=document.createElement("script");
+    if(document.querySelectorAll("script.asset").length<15){err.textContent="The page didn't finish loading. Close and reopen the app.";return;}
     s.src=paths["loader.js"];
     document.body.appendChild(s);
+    };
+    if(document.readyState==="loading")addEventListener("DOMContentLoaded",boot,{once:true});else boot();
   }
 
   document.getElementById("file").addEventListener("change",e=>start(e.target.files[0]));
